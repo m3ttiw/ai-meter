@@ -4,7 +4,8 @@ Personal dashboard to track AI spending (subscriptions + API usage), token usage
 
 ## Features
 
-- **Providers**: OpenAI, Anthropic, Google Gemini, DeepSeek (automatic API sync) + Cursor (manual subscription)
+- **Providers**: OpenAI, Anthropic, Google Gemini, DeepSeek (optional API sync)
+- **App subscriptions**: Claude Pro/Max, Cursor — **no API key needed**, configure in `config/subscriptions.yaml`
 - **Encrypted vault**: All data stored as AES-256-GCM blob — password never committed to Git
 - **Local + online**: Run on Windows locally or access via GitHub Pages in the browser
 - **Currencies**: EUR and USD with automatic conversion
@@ -27,9 +28,9 @@ copy .env.example .env
 copy config\subscriptions.example.yaml config\subscriptions.yaml
 ```
 
-Edit `.env` with your API keys and a strong `VAULT_PASSWORD`.
+Edit `.env` with a strong `VAULT_PASSWORD`. API keys are **optional**.
 
-Edit `config/subscriptions.yaml` for Cursor and other manual subscriptions.
+Edit `config/subscriptions.yaml` for **Claude**, **Cursor**, and other app subscriptions (no API key required).
 
 ### 3. First sync
 
@@ -47,16 +48,43 @@ npm run dev
 
 Opens at `http://localhost:5173`. Enter your vault password to decrypt data.
 
+## App subscriptions (Claude, Cursor — no API key)
+
+Edit `config/subscriptions.yaml`:
+
+```yaml
+subscriptions:
+  - provider: anthropic   # Claude Pro / Max (claude.ai)
+    plan: Pro             # or Max
+    kind: app
+    billingCycle: monthly # or annual
+    costEur: 18.00
+    costUsd: 20.00
+    active: true
+    renewsAt: "2026-06-01"
+
+  - provider: cursor
+    plan: Pro
+    kind: app
+    billingCycle: monthly
+    costEur: 20.00
+    costUsd: 20.00
+    active: true
+    renewsAt: "2026-06-01"
+```
+
+Run `npm run sync` to update the encrypted vault. View subscriptions in the **Abbonamenti** / **Subscriptions** page.
+
 ## Environment variables
 
-| Variable | Description |
-|----------|-------------|
-| `VAULT_PASSWORD` | Encryption password (never commit) |
-| `OPENAI_ADMIN_KEY` | OpenAI organization admin key |
-| `ANTHROPIC_ADMIN_KEY` | Anthropic admin API key |
-| `GOOGLE_API_KEY` | Google Gemini API key |
-| `GOOGLE_MONTHLY_COST_USD` | Optional manual Google API cost override |
-| `DEEPSEEK_API_KEY` | DeepSeek API key |
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VAULT_PASSWORD` | Yes | Encryption password (never commit) |
+| `OPENAI_ADMIN_KEY` | No | OpenAI organization admin key |
+| `ANTHROPIC_ADMIN_KEY` | No | Claude **API** only — not needed for Claude Pro subscription |
+| `GOOGLE_API_KEY` | No | Google Gemini API key |
+| `GOOGLE_MONTHLY_COST_USD` | No | Optional manual Google API cost override |
+| `DEEPSEEK_API_KEY` | No | DeepSeek API key |
 
 ## Scheduled sync (every 6 hours)
 
@@ -107,10 +135,10 @@ ai-meter/
 ## Provider API notes
 
 - **OpenAI**: Requires organization **admin** API key for Usage/Costs endpoints
-- **Anthropic**: Requires admin API key for usage/cost reports
+- **Anthropic**: Admin API key only for Claude **API** usage — Claude Pro/Max subscription uses `config/subscriptions.yaml`
 - **Google**: Set `GOOGLE_MONTHLY_COST_USD` for costs; token overrides via `GOOGLE_TOKEN_USAGE_JSON`
 - **DeepSeek**: Uses balance and usage endpoints
-- **Cursor**: Configure subscription manually in `config/subscriptions.yaml`
+- **Cursor**: Configure subscription in `config/subscriptions.yaml`
 
 ## License
 
