@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+config/subscriptions.yaml
+dashboard/public/data/
+*.decrypted
+.DS_Store
+*.log
+.vite/
+coverage/
