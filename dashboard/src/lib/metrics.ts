@@ -1,4 +1,4 @@
-import type { VaultData } from "@ai-meter/shared";
+import type { VaultData, Subscription } from "@ai-meter/shared";
 import { monthlyCost, monthlyTokensByModel } from "@ai-meter/shared";
 
 export function currentYearMonth(): string {
@@ -25,6 +25,17 @@ export function formatTokens(n: number): string {
   return String(n);
 }
 
+export function hasVaultContent(vault: VaultData): boolean {
+  return (
+    vault.subscriptions.length > 0 || vault.dailySnapshots.length > 0
+  );
+}
+
+export function subscriptionMonthlyCost(sub: Subscription): { eur: number; usd: number } {
+  const factor = sub.billingCycle === "annual" ? 1 / 12 : 1;
+  return { eur: sub.costEur * factor, usd: sub.costUsd * factor };
+}
+
 export function getMonthlyComparison(vault: VaultData) {
   const current = monthlyCost(vault, currentYearMonth());
   const previous = monthlyCost(vault, previousYearMonth());
@@ -41,6 +52,9 @@ export function getAvailableMonths(vault: VaultData): string[] {
   const months = new Set<string>();
   for (const snap of vault.dailySnapshots) {
     months.add(snap.date.slice(0, 7));
+  }
+  if (months.size === 0 && vault.subscriptions.some((s) => s.active)) {
+    months.add(currentYearMonth());
   }
   return [...months].sort().reverse();
 }
@@ -59,16 +73,18 @@ export function getProviderCostsForMonth(vault: VaultData, yearMonth: string) {
     if (!sub.active) continue;
     const p = sub.provider;
     if (!costs[p]) costs[p] = { usd: 0, eur: 0 };
-    const mUsd = sub.billingCycle === "annual" ? sub.costUsd / 12 : sub.costUsd;
-    const mEur = sub.billingCycle === "annual" ? sub.costEur / 12 : sub.costEur;
-    costs[p].usd += mUsd;
-    costs[p].eur += mEur;
+    const { usd, eur } = subscriptionMonthlyCost(sub);
+    costs[p].usd += usd;
+    costs[p].eur += eur;
   }
   return costs;
 }
 
 export function getHistoryTrend(vault: VaultData) {
-  const months = getAvailableMonths(vault).reverse();
+  let months = getAvailableMonths(vault).reverse();
+  if (months.length === 0 && vault.subscriptions.some((s) => s.active)) {
+    months = [currentYearMonth()];
+  }
   return months.map((m) => {
     const cost = monthlyCost(vault, m);
     const tokens = Object.values(monthlyTokensByModel(vault, m)).reduce(
@@ -97,4 +113,16 @@ export function getLatestModelDetails(vault: VaultData) {
     }
   }
   return rows.sort((a, b) => b.totalTokens - a.totalTokens);
+}
+
+export function totalSubscriptionSpend(vault: VaultData): { eur: number; usd: number } {
+  return vault.subscriptions
+    .filter((s) => s.active)
+    .reduce(
+      (acc, s) => {
+        const c = subscriptionMonthlyCost(s);
+        return { eur: acc.eur + c.eur, usd: acc.usd + c.usd };
+      },
+      { eur: 0, usd: 0 }
+    );
 }

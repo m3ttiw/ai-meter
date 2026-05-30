@@ -7,6 +7,7 @@ import OverviewPage from "./pages/OverviewPage";
 import ModelsPage from "./pages/ModelsPage";
 import ProvidersPage from "./pages/ProvidersPage";
 import HistoryPage from "./pages/HistoryPage";
+import SubscriptionsPage from "./pages/SubscriptionsPage";
 import SettingsPage from "./pages/SettingsPage";
 
 function ProtectedRoutes() {
@@ -16,6 +17,7 @@ function ProtectedRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<OverviewPage />} />
+        <Route path="subscriptions" element={<SubscriptionsPage />} />
         <Route path="models" element={<ModelsPage />} />
         <Route path="providers" element={<ProvidersPage />} />
         <Route path="history" element={<HistoryPage />} />

@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/context";
 
 const nav = [
   { to: "/", key: "overview" as const },
+  { to: "/subscriptions", key: "subscriptions" as const },
   { to: "/models", key: "models" as const },
   { to: "/providers", key: "providers" as const },
   { to: "/history", key: "history" as const },
