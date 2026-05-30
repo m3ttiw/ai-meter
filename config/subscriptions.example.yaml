@@ -1,0 +1,8 @@
+subscriptions:
+  - provider: cursor
+    plan: Pro
+    billingCycle: monthly
+    costEur: 20.00
+    costUsd: 20.00
+    active: true
+    renewsAt: "2026-06-01"
