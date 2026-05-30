@@ -25,6 +25,8 @@ export interface Subscription {
   costUsd: number;
   active: boolean;
   renewsAt?: string;
+  /** app = consumer subscription (Claude Pro, Cursor); api = prepaid API balance */
+  kind?: "app" | "api";
 }
 
 export interface ExchangeRate {

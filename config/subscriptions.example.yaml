@@ -1,6 +1,21 @@
+# Manual subscriptions — no API key required
+# Copy to config/subscriptions.yaml and edit costs/plans
+
 subscriptions:
+  # Claude Pro / Max (claude.ai) — abbonamento app, non API
+  - provider: anthropic
+    plan: Pro
+    kind: app
+    billingCycle: monthly
+    costEur: 18.00
+    costUsd: 20.00
+    active: true
+    renewsAt: "2026-06-01"
+
+  # Cursor Pro / Business
   - provider: cursor
     plan: Pro
+    kind: app
     billingCycle: monthly
     costEur: 20.00
     costUsd: 20.00

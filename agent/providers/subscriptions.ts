@@ -9,5 +9,8 @@ export function loadSubscriptions(configPath: string): Subscription[] {
   }
   const raw = readFileSync(configPath, "utf8");
   const parsed = parse(raw) as { subscriptions?: Subscription[] };
-  return parsed.subscriptions ?? [];
+  return (parsed.subscriptions ?? []).map((s) => ({
+    ...s,
+    kind: s.kind ?? "app",
+  }));
 }

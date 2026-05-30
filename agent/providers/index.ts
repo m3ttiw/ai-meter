@@ -4,7 +4,7 @@ import { fetchAnthropic } from "./anthropic.js";
 import { fetchGoogle } from "./google.js";
 import { fetchDeepSeek } from "./deepseek.js";
 import { fetchExchangeRate } from "./exchange.js";
-import { loadSubscriptions } from "./cursor.js";
+import { loadSubscriptions } from "./subscriptions.js";
 
 export { fetchExchangeRate, loadSubscriptions };
 
